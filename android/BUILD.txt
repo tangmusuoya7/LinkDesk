@@ -1,0 +1,6 @@
+LinkDesk Android client
+Build on Linux with OpenJDK 21, zip and openssl. From this directory run bash buildapk.
+Unpack Android SDK platform API 35 to android-35 and Android Build Tools 35.0.0 to android-15.
+Supply ecj.jar (org.eclipse.jdt:ecj:3.39.0) and zxing.jar (com.google.zxing:core:3.5.3).
+The script generates a new signing key locally. Keep signing.jks and pass private. A new signing key cannot update an existing app signed with another key.
+QR decoding uses ZXing Core 3.5.3 under Apache License 2.0 (see Apache-2.0.txt).

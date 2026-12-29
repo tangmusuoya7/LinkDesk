@@ -1,0 +1,65 @@
+async function rtcHost(c) {
+  let peer,
+    id = "",
+    lastGood = 0;
+  const release = () => {
+    peer?.close();
+    peer = null;
+    c.eco = false;
+  };
+  c.release = release;
+  while (casting === c) {
+    try {
+      const path = "rtc-host?stream=" + c.id;
+      const msg = await (await api(path)).json();
+      if (casting !== c) break;
+      lastGood = Date.now();
+      if (id !== msg.id) {
+        release();
+        id = msg.id;
+      }
+      if (id && msg.offer && !peer && window.RTCPeerConnection) {
+        const conn = (peer = new RTCPeerConnection({ iceServers: [] }));
+        await conn.setRemoteDescription({ type: "offer", sdp: msg.offer });
+        const track = c.video.srcObject.getVideoTracks()[0];
+        const sender = conn.addTrack(track, c.video.srcObject);
+        await conn.setLocalDescription(await conn.createAnswer());
+        for (let i = 0; i < 30 && conn.iceGatheringState !== "complete"; i++)
+          await new Promise((r) => setTimeout(r, 50));
+        if (casting !== c) break;
+        await api(
+          path + "&id=" + encodeURIComponent(id),
+          conn.localDescription.sdp,
+        );
+        c.tune = async () => {
+          if (!peer || peer !== conn) return;
+          const [w, h, f] = profiles[select.value],
+            p = sender.getParameters(),
+            s = track.getSettings();
+          if (!p.encodings?.length) return;
+          Object.assign(p.encodings[0], {
+            maxBitrate: w > 2000 ? 24000000 : w > 1500 ? 14000000 : 7000000,
+            maxFramerate: f,
+            scaleResolutionDownBy: Math.max(
+              1,
+              (s.width || w) / w,
+              (s.height || h) / h,
+            ),
+          });
+          await sender.setParameters(p).catch(() => {});
+        };
+        await c.tune();
+      }
+      c.eco = peer?.connectionState === "connected" && !msg.jpeg;
+      if (c.eco) $("castingStats").textContent = "WebRTC · 安卓直连";
+    } catch {
+      if (Date.now() - lastGood > 2500) {
+        release();
+        if (casting === c) stopCast();
+        return;
+      }
+    }
+    await new Promise((r) => setTimeout(r, 550));
+  }
+  release();
+}

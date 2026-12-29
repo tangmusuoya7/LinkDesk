@@ -1,0 +1,14 @@
+set -e
+t=android-15
+a=android-35/android.jar
+rm -rf classes dex
+mkdir classes dex; rm -f classes.jar
+java -jar ecj.jar -proc:none -nowarn -1.8 -bootclasspath "$a" -cp zxing.jar:android-15/core-lambda-stubs.jar -d classes src/*.java
+$t/aapt package -f -M AndroidManifest.xml -S res -A assets -I "$a" -F raw.apk
+(cd classes; zip -qr ../classes.jar .)
+$t/d8 --min-api 26 --lib "$a" --output dex classes.jar zxing.jar
+(cd dex; zip -q ../raw.apk classes.dex)
+$t/zipalign -f 4 raw.apk align.apk
+if [ ! -f signing.jks ];then openssl rand -hex 24 > pass; chmod 600 pass; keytool -genkeypair -storepass:file pass -keypass:file pass -keystore signing.jks -alias panel -keyalg RSA -keysize 3072 -validity 7300 -dname CN=LinkDesk;fi
+$t/apksigner sign --ks signing.jks --ks-pass file:pass --out LinkDesk.apk align.apk
+$t/apksigner verify --verbose LinkDesk.apk
