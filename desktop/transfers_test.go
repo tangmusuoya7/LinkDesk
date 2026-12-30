@@ -9,6 +9,8 @@ import (
 	"testing"
 )
 
+const guest = "test-web"
+
 func TestPairedTransfer(t *testing.T) {
 	old := dir
 	dir = t.TempDir()
@@ -23,7 +25,7 @@ func TestPairedTransfer(t *testing.T) {
 		paired = ""
 		feed = nil
 		appControl = false
-		enabled = false
+		devices = map[string]*Device{}
 		files = map[string]string{}
 		uploads = map[string]*pendingFile{}
 	}()
@@ -35,6 +37,10 @@ func TestPairedTransfer(t *testing.T) {
 		w := httptest.NewRecorder()
 		if key == "test-mobile" {
 			mobileHandle(w, r)
+		} else if key == guest {
+			mu.Lock()
+			transfer(w, r, key)
+			mu.Unlock()
 		} else {
 			handle(w, r)
 		}
@@ -43,10 +49,11 @@ func TestPairedTransfer(t *testing.T) {
 		}
 		return strings.TrimSpace(w.Body.String())
 	}
+	devices[guest] = &Device{ID: guest}
 	post("test-mobile", "/folder", "", "", 403)
 	post("test-mobile", "/control?a=move", "", "", 403)
 	post(admin, "/enable?to=app&a=on", "", "", 200)
-	if !appControl || enabled {
+	if !appControl {
 		t.Fatal("permissions coupled")
 	}
 	post(guest, "/control?a=move", "", "", 403)
@@ -54,8 +61,8 @@ func TestPairedTransfer(t *testing.T) {
 	if strings.Contains(post(guest, "/state", "", "", 200), "mobile-only") {
 		t.Fatal("leak")
 	}
-	post(admin, "/start?a=..%2Fbad&size=2", "", "", 400)
-	post(admin, "/start?a=..%5Cbad&size=2", "", "", 400)
+	post(admin, "/start?a=..%2Fbad&to=app&size=2", "", "", 400)
+	post(admin, "/start?a=..%5Cbad&to=app&size=2", "", "", 400)
 	var id string
 	json.Unmarshal([]byte(post(admin, "/start?a=data.bin&to=app&size=6", "", "", 200)), &id)
 	post(guest, "/offset?a="+id, "", "", 409)

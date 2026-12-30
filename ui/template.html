@@ -10,7 +10,7 @@
 <button id="dash" title="性能副屏"><i data-icon="Activity"></i><span>性能副屏</span></button>
 <button data-tab="settings" id="pc" title="设置"><i data-icon="Settings2"></i><span>设置</span></button>
 </nav>
-<footer><i data-icon="Monitor"></i><div><strong id="status">电脑端</strong><small>LinkDesk 0.8.1</small></div></footer>
+<footer><i data-icon="Monitor"></i><div><strong id="status">电脑端</strong><small>LinkDesk 0.9.1</small></div></footer>
 </aside>
 <article>
 <header><h1 id="title">设备</h1><div class="row"><span id="metrics"></span><span data-icon="Theme"></span></div></header>
@@ -21,28 +21,27 @@
 <p id="subtitle">使用手机查看性能、共享窗口或互传文件。</p>
 <div class="row"><button id="connect" class="primary"><i data-icon="ScanLine"></i><span id="pairCaption">连接设备</span></button><button id="share">共享窗口</button><button id="watch" hidden>查看电脑画面</button></div>
 <div id="quality" hidden><label>镜像画质 <select id="profile"><option value="smooth">流畅 · 720p / 60</option><option value="balanced">均衡 · 1080p / 60</option><option value="detail">文字 · 1440p / 30</option></select></label><small id="castingStats"></small></div></div><div data-icon="Device"></div></section>
+<div id="deviceArea" hidden><div class="caption"><h2>已配对设备</h2><small id="connections"></small></div><section id="devices"></section></div>
+<button id="openTransfer" hidden>文件互传 <i data-icon="ArrowUpRight"></i></button>
 <section id="remote" hidden><h2>控制电脑</h2><div class="row" id="media"></div><div id="pad">滑动移动 · 轻触点击</div><div class="row" id="keys"></div></section>
 </div>
-<div id="transfer">
-<div class="caption"><h2>文件互传</h2><button id="history">查看全部 <i data-icon="ArrowUpRight"></i></button></div>
-<div class="cols"><section>
+<div id="transfer" hidden><div class="cols"><section>
 <div class="line"><h3 id="destination">发送到手机</h3><select id="target" aria-label="接收设备"><option value="web">网页客户端</option><option value="app" disabled>安卓客户端 · 未连接</option></select><label class="camera" hidden title="拍照"><i data-icon="Camera"></i><input hidden type="file" accept="image/*" capture="environment" id="camera"/></label></div>
 <div class="compose"><textarea id="msg" rows="2" maxlength="16000" placeholder="输入文字或粘贴链接"></textarea><button id="send" title="发送" aria-label="发送" class="square primary"><i data-icon="Send"></i></button></div>
-<div id="drops"></div><small id="progress" role="status"></small><button hidden id="pauseUpload">暂停</button><button hidden id="cancelUpload">取消</button>
+<button id="paste" hidden>粘贴剪贴板内容</button><div id="drops"></div><small id="progress" role="status"></small><button hidden id="pauseUpload">暂停</button><button hidden id="cancelUpload">取消</button>
 </section><section class="recent"><div class="line"><h3>传输记录</h3><small id="count"></small></div>
-<div id="empty"><i data-icon="Inbox"></i><div>暂无传输记录</div><small>浏览器配对后，收发内容会显示在这里。</small></div>
+<div id="empty"><i data-icon="Inbox"></i><div>暂无传输记录</div><small>发送或接收文件、文字后，记录会显示在这里。</small></div>
 <div id="feed"></div></section></div>
-<p class="hint">安卓客户端使用加密连接。网页客户端间共享网页记录，传输未加密，请勿发送敏感信息。</p>
+<p class="hint">每台设备有独立记录。安卓使用 TLS，网页加密传输内容，首次加载页面使用 HTTP。请只在可信网络中使用。</p>
 </div>
 <div id="settings" hidden>
 <section><h3>本机设置</h3>
 <div class="pref"><div>性能诊断<p id="diag">查看帧率来源与缺失指标</p></div><button id="check">检测</button></div>
 <div class="pref"><div>游戏帧率权限<p id="traceResult">查看 Performance Log Users 组权限。</p></div><button id="traceCheck">检查</button><button id="traceGrant">申请权限</button></div>
 <div class="pref"><div>NVIDIA FrameView<p>可选。选择 FrameView 基准测试文件夹，并在游戏内启动日志记录。仅使用持续写入的前台逐帧数据。</p><p id="fvPath" style="overflow-wrap:anywhere"></p></div><button id="fvPick">选择文件夹</button><button id="fvOff" hidden>停用</button></div>
-<div class="pref"><div>扩展传感器<p>从已运行的 LibreHardwareMonitor 读取温度、功耗、电压和风扇，支持本机 HTTP 或 WMI。</p></div><button id="sensor">读取设置</button></div>
+<div class="pref"><div>内置硬件监测<p>读取 CPU 温度、功耗、GPU 电压和风扇。先用普通权限，缺少读数时可仅授权采集器。</p><p id="probeState" role="status"></p><p>部分 CPU 需要 PawnIO 驱动。LinkDesk 不会自动安装。</p></div><div class="sensorButtons"><button id="sensor">读取设置</button><button id="grantCollector" hidden>单独授权采集器</button></div></div>
 <div class="pref"><div>外观<p>浅色与深色可随时切换。</p></div><button id="swap"></button></div>
 <div class="pref" id="folderRow"><div>接收目录<p id="folderPath" style="overflow-wrap:anywhere"></p><p>仅影响新文件，已有文件保留在原处。</p></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="pickDir">更改目录</button><button id="openDir">打开</button><button id="resetDir">恢复默认</button></div></div>
-<div class="pref"><div>安卓遥控<p>仅授权已配对的安卓客户端操作鼠标、媒体和锁屏。</p></div><button id="appControl">允许遥控</button></div><div class="pref"><div>网页遥控<p>允许已配对浏览器使用触控板、媒体键及锁屏。</p></div><button id="enable"></button></div>
 <div class="pref"><div>接收提醒<p>收到手机发来的文字或文件时通知我。请保持控制窗口打开。</p></div><button id="notify">开启通知</button></div>
 <div class="pref"><div>撤销配对<p>断开全部设备并清空传输记录，磁盘文件会保留。</p></div><button id="rotate">断开全部</button></div>
 </section><p>关闭控制窗口后，服务仍会运行。右击系统托盘图标可重新打开窗口或退出服务。</p></div>
@@ -51,7 +50,7 @@
 <dialog id="pairbox"><div class="line"><h2>连接设备</h2><button id="dismiss" class="square" title="关闭"><i data-icon="X"></i></button></div>
 <div class="tabs"><button id="apk" class="active">安卓客户端</button><button id="guestTab">网页客户端</button></div>
 <div id="appPane"><p>同一 Wi-Fi 或 USB 网络共享下，打开 LinkDesk 安卓应用扫码。新配对会替换旧手机。</p><div class="codes" id="acodes"></div><div class="line"><small id="expiry">仅限使用一次</small><button id="renew">刷新二维码</button></div></div>
-<div id="webPane" hidden><p>用系统相机扫码，在浏览器中打开。仅在可信网络使用，所有扫码者均可查看共享内容和画面，浏览器传输未加密。</p><div id="pairs" class="codes"></div></div>
+<div id="webPane" hidden><p>用相机扫码后，在电脑上确认。每个码仅可使用一次。页面通过 HTTP 加载，请只用可信网络。</p><div class="line"><small id="webTime"></small><button id="webRenew">刷新二维码</button></div><p></p><div id="pairs" class="codes"></div></div>
 </dialog></main>
 <script>      const $ = (id) => document.getElementById(id),
         el = (tag, t = "", cls = "") => {
@@ -67,13 +66,14 @@
           return x;
         };
 function tip(t){console.log(t)}      let key = location.hash.slice(1) || sessionStorage.ld || "";
-      sessionStorage.ld = key;
+      if(!key.startsWith('join.'))sessionStorage.ld=key;else sessionStorage.removeItem('ld');
       history.replaceState(null, "", "/");
       let pc = false,
         on = false,
         last = null,
         first = true;
       async function api(path, body,headers={}) {
+        if(key.startsWith('web.'))return window.webRequest(key,path,body,headers)
         let r = await fetch("/" + path, {
           method: "POST",
           headers: { "X-Key": key,...headers },
@@ -85,14 +85,16 @@ function tip(t){console.log(t)}      let key = location.hash.slice(1) || session
       window.onunhandledrejection = (e) => tip("操作未完成，请检查连接及权限");
 let page='home'
 function navigate(t){
- page=t;document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t))
- $('home').hidden=t!=='home';$('transfer').hidden=t==='settings';$('settings').hidden=t!=='settings';$('transfer').classList.toggle('expanded',t==='transfer')
+ if(t==='transfer')document.querySelector('[data-tab="transfer"]').classList.remove('unread')
+ if(t==='settings'&&sensors)probe();page=t;document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t))
+ $('home').hidden=t!=='home';$('transfer').hidden=t!=='transfer';$('settings').hidden=t!=='settings';$('transfer').classList.toggle('expanded',t==='transfer')
  $('title').textContent=({home:'设备',transfer:'文件互传',settings:'设置'})[t]
- document.querySelector('.caption').hidden=t!=='home';window.scrollTo(0,0)
+ window.scrollTo(0,0)
 }
 document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>navigate(el.dataset.tab))
-$('history').onclick=()=>navigate('transfer')
+$('openTransfer').onclick=()=>navigate('transfer')
 $('dismiss').onclick=()=>$('pairbox').close()
+$('pairbox').onclose=()=>{if(pc&&!$('pairbox').dataset.answered)manage('cancel');delete $('pairbox').dataset.answered}
 $('connect').onclick=()=>{$('pairbox').showModal();$('apk').click()}
 $('renew').onclick=()=>$('apk').click()
 function switchTab(app){$('webPane').hidden=app;$('appPane').hidden=!app;$('apk').classList.toggle('active',app);$('guestTab').classList.toggle('active',!app)}
@@ -106,23 +108,15 @@ async function folder(a){
  finally{$('pickDir').disabled=false}
 }
 for(const [id,a] of [['pickDir','pick'],['openDir','open'],['resetDir','reset']])$(id).onclick=()=>folder(a)
-let appEnabled=false,chosen=false
-$('target').onchange=()=>chosen=true
-$('appControl').onclick=async()=>{if(!appEnabled&&!confirm('允许已配对安卓设备控制鼠标、媒体及锁屏？'))return;await api('enable?to=app&a='+(appEnabled?'off':'on'));poll()}
 function sync(info,m){
- $('target').hidden=!pc
+ $('target').hidden=!pc;$('deviceArea').hidden=!pc;$('openTransfer').hidden=pc
  if(pc){
- document.title='LinkDesk · '+(page==='settings'?'设置':page==='transfer'?'文件互传':'设备');appEnabled=!!info?.appControl
- $('appControl').disabled=!info?.linked
- $('appControl').textContent=appEnabled?'禁用遥控':'允许遥控'
- let opt=$('target').options[1]
- opt.disabled=!info?.linked
- opt.textContent=(info?.model||'安卓客户端')+(info?.online?'':' · '+(info?.linked?'离线':'未连接'))
- if(!chosen&&info?.online&&!$('msg').value){$('target').value='app';chosen=true}
- if(!info?.linked)$('target').value='web'
+ document.title='LinkDesk · '+(page==='settings'?'设置':page==='transfer'?'文件互传':'设备');
+ refreshDevices(info)
  }
 
  $('destination').textContent=pc?'发送到设备':'发送到电脑'
+ $('paste').hidden=!navigator.clipboard?.readText
  $('folderRow').hidden=!pc
  $('notify').textContent=notifyOn()?'关闭提醒':'开启提醒'
 
@@ -130,11 +124,16 @@ function sync(info,m){
  $('connect').hidden=!pc;document.querySelector('.camera').hidden=pc
  let online=pc?info?.online:true
  $('dot').classList.toggle('on',!!online)
- $('kind').textContent=pc?(online?'已连接 · Android':info?.linked?'已配对 · 离线':'安卓客户端'):'浏览器已连接'
+ $('kind').textContent=pc?(online?'已连接 · Android':info?.linked?'已配对 · 离线':'安卓客户端'):'网页 · '+key.split('.')[1]?.slice(0,5)
  $('deviceTitle').textContent=!pc?'已连接电脑':online?info.model||'Android':info?.linked?'等待手机上线':'连接你的手机'
  $('subtitle').textContent=!pc?'在文件互传中收发文件和文字。':online?((info.mode==='/view'?'窗口镜像':'性能面板')+(/^\d{1,3}$/.test(info.battery)?'　·　电量 '+info.battery+'%':'')+'　·　加密连接'):info?.linked?'打开手机上的 LinkDesk 自动重连。':'使用手机查看性能、共享窗口或互传文件。'
  $('pairCaption').textContent=info?.linked?'配对新设备':'连接设备'
  if(pc&&online&&!wasOnline&&$('pairbox').open&&!$('appPane').hidden){$('pairbox').close();tip('手机已连接')}
+ if(pc&&!online&&info?.devices?.some(d=>d.Online)){
+ $('dot').classList.add('on');$('kind').textContent='网页已连接'
+ $('deviceTitle').textContent=info.devices.filter(d=>d.Online).length+' 台网页设备在线'
+ $('subtitle').textContent='从下方选择设备，发送文件或管理遥控权限'
+ }
  wasOnline=!!online
 }
 window.persist=t=>{if(pc)api('appearance?a='+t).catch(()=>tip('未能保存外观'))}
@@ -165,7 +164,7 @@ window.addEventListener('appearance',()=>{$('swap').textContent=document.documen
       };
       async function pair() {
         let target = $("pairs");
-        target.replaceChildren();
+        target.replaceChildren();target.dataset.until=Date.now()+180000;
         for (let [url, data] of Object.entries(
           await (await api("pair")).json(),
         )) {
@@ -188,7 +187,7 @@ window.addEventListener('appearance',()=>{$('swap').textContent=document.documen
           d.append(
             el(
               "small",
-              v.From + (pc?(v.Target==="app"?" · 安卓":" · 网页"):"") +
+              v.From + (pc?(v.Target==="app"?" · 安卓":" · 网页 "+v.Target.slice(0,5)):"") +
                 (v.Name ? "  ·  " + (v.Size / 1048576).toFixed(2) + " MiB" : ""),
             ),
             el("p", v.Name || v.Text),
@@ -196,7 +195,7 @@ window.addEventListener('appearance',()=>{$('swap').textContent=document.documen
           if (v.Name)
             d.append(
               btn("下载", async () => {
-                let f = el("form"),
+                if(!pc)return window.getFile(v,api,tip);let f = el("form"),
                   inp = el("input");
                 f.method = "post";
                 f.action = "/download?a=" + v.ID;
@@ -255,7 +254,24 @@ $('check').onclick=async()=>{
  $('diag').textContent='正在采样…'
  for(let n=0;n<3;n++){const d=await(await api('monitor')).json();$('diag').textContent=[d.fpsSource||d.fpsStatus,d.frameView,d.sensorStatus,d.missing].filter(Boolean).join(' · ');if(n<2)await new Promise(r=>setTimeout(r,1350))}
 }
-let sensors=false;async function sensorState(a){try{sensors=await(await api('sensors?a='+a)).json();$('sensor').textContent=sensors?'关闭读取':'开启读取'}catch{$('sensor').textContent='读取失败'}}
+let probing=0
+async function probe(){
+ const current=++probing
+ for(let i=0;i<6&&sensors;i++){
+  const d=await(await api('monitor')).json()
+  if(current!==probing||!sensors)return
+  const detail=[['cpuTemp','CPU','°C'],['cpuW','功耗','W'],['volts','显卡','V'],['rpm','风扇','RPM']].map(([k,name,u])=>name+' '+(d[k]?d[k]+' '+u:'—')).join(' · ')
+  $('probeState').textContent=d.sensorStatus+'　'+detail
+  await new Promise(r=>setTimeout(r,1300))
+ }
+}
+$('grantCollector').onclick=async()=>{
+ ++probing
+ const msg=await(await api('collector?a=grant')).json()
+ $('probeState').textContent=msg;tip(msg)
+ if(msg.includes('Windows'))setTimeout(probe,1400)
+}
+let sensors=false;async function sensorState(a){try{sensors=await(await api('sensors?a='+a)).json();$('sensor').textContent=sensors?'关闭读取':'开启读取';$('grantCollector').hidden=!sensors;if(sensors&&a==='on')probe();if(!sensors){++probing;$('probeState').textContent=''}}catch{$('sensor').textContent='读取失败'}}
       $('sensor').onclick=()=>sensorState(sensors?'off':'on')
       let pending = false;
       async function poll() {
@@ -272,8 +288,9 @@ let sensors=false;async function sensorState(a){try{sensors=await(await api('sen
           $("watch").hidden = pc || !live;
           $("share").hidden = !pc;$("quality").hidden=!pc;
 sync(info,m);
-          $("enable").textContent = on ? "禁用遥控" : "允许遥控此电脑";
-          let id = items[0]?.ID || "";
+
+          let id = items.map(v=>v.ID).join();
+          if(last!==id&&last!==null&&page!=="transfer"&&items[0]?.From===(pc?"手机":"电脑"))document.querySelector('[data-tab="transfer"]').classList.add("unread")
           if (last !== id) {
             if (
               last !== null &&
@@ -294,7 +311,7 @@ sync(info,m);
           $("status").textContent = "未连接";
           if (e.message === "403") {if(mode)closeBoard();
             $("main").hidden = true;
-            $("login").hidden = false;
+            $("login").textContent='连接已失效。请重新扫描电脑上的网页二维码。';$("login").hidden = false;
             $("feed").replaceChildren();
             last = null;
           }
@@ -311,15 +328,6 @@ sync(info,m);
           poll();
         }
       };
-      $("enable").onclick = async () => {
-        if (
-          !on &&
-          !confirm("允许所有已配对的人移动鼠标、点击、控制媒体和锁屏？")
-        )
-          return;
-        await api("enable?a=" + (on ? "off" : "on"));
-        poll();
-      };
 function notifyOn(){return window.Notification?.permission==='granted'&&localStorage.alerts!=='off'}
 $('notify').onclick=async()=>{
  if(!window.Notification)return tip('当前浏览器不支持通知')
@@ -329,8 +337,9 @@ $('notify').onclick=async()=>{
  $('notify').textContent=notifyOn()?'关闭提醒':'开启提醒'
  tip(notifyOn()?'已开启，请保持窗口打开':'已关闭提醒')
 }
+      $("paste").onclick=async()=>{try{const s=await navigator.clipboard.readText();if(!s||s.length>16000)return tip("剪贴板为空或文字过长");$("msg").value=s;$("msg").focus()}catch{tip("请手动粘贴文字")}}
       $("send").onclick = async () => {
-        if (!$("msg").value.trim()) return;
+        if (!$("msg").value.trim()) return;if(pc&&!$("target").value)return tip("请先选择接收设备");
         await api("text?to="+$("target").value, $("msg").value);
         $("msg").value = "";
         poll();
@@ -478,7 +487,7 @@ $("camera").onchange=e=>{sendFiles(Array.from(e.target.files));e.target.value=""
       let receiver
       async function receive(i){
         const controller=new AbortController();receiver=controller
-        let r=await fetch('/frames',{method:'POST',headers:{'X-Key':key},signal:controller.signal})
+        let r=!pc?await window.webRequest(key,'frames',null,{},controller.signal):await fetch('/frames',{method:'POST',headers:{'X-Key':key},signal:controller.signal})
         if(!r.ok||!r.body||r.status===204)throw Error()
         let reader=r.body.getReader(),prefix=new Uint8Array(4),p=0,payload=null,fill=0,t=performance.now(),n=0
         while(i===seq){
@@ -487,11 +496,11 @@ $("camera").onchange=e=>{sendFiles(Array.from(e.target.files));e.target.value=""
           while(k<value.length){
             if(!payload){while(k<value.length&&p<4)prefix[p++]=value[k++]
               if(p<4)break
-              const len=new DataView(prefix.buffer).getUint32(0);if(!len||len>6291456)throw Error()
+              const len=new DataView(prefix.buffer).getUint32(0);if(!len||len>6291550)throw Error()
               payload=new Uint8Array(len);p=0;fill=0}
             let count=Math.min(value.length-k,payload.length-fill)
             payload.set(value.subarray(k,k+count),fill);fill+=count;k+=count
-            if(fill===payload.length){latest=payload;payload=null}
+            if(fill===payload.length){latest=pc?payload:r.openFrame(payload);payload=null}
           }
           if(latest&&i===seq){
             const next=new Image();next.src=URL.createObjectURL(new Blob([latest],{type:'image/jpeg'}))
@@ -541,7 +550,7 @@ $("camera").onchange=e=>{sendFiles(Array.from(e.target.files));e.target.value=""
         }
         if (
           !confirm(
-            "已配对设备均可查看画面，浏览器版使用明文传输。建议只选择单个无敏感内容的窗口，不要共享配对二维码。",
+            "所有已配对设备均可查看画面。建议只选择单个无敏感内容的窗口，不要共享配对二维码。",
           )
         )
           return;
@@ -566,8 +575,12 @@ $("camera").onchange=e=>{sendFiles(Array.from(e.target.files));e.target.value=""
         }
       };
 
-      poll();
-      setInterval(poll, 1800);
+      <!--DEVICES-->
+      $('webRenew').onclick=pair
+      setInterval(()=>{const t=Math.ceil((+$('pairs').dataset.until-Date.now())/1000)
+      if(t>0)$('webTime').textContent='剩余 '+t+' 秒'
+      else if(t<=0){$('webTime').textContent='已过期，请刷新';$('pairs').replaceChildren()}},1000)
+      window.addEventListener('DOMContentLoaded',boot);
     </script>
   <!--BUNDLE--></body>
 </html>

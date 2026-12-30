@@ -23,3 +23,7 @@ android/android-*
 *.jks.*
 *.p12
 *.log
+
+sensors/bin/
+sensors/obj/
+desktop/helper.sha256

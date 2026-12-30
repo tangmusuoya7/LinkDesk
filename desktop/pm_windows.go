@@ -41,7 +41,7 @@ func samplePM(d map[string]string) {
 		pm.running = true
 		pm.stop = make(chan struct{})
 		pm.done = make(chan struct{})
-		pm.status = "等待前台画面"
+		pm.status = "等待前台游戏提交画面"
 		pm.data = series{}
 		go collectPM(pm.stop, pm.done)
 	}
@@ -101,10 +101,11 @@ func collectPM(stop, done chan struct{}) {
 	finished := make(chan error, 1)
 	go func() {
 		sc := bufio.NewScanner(out)
+		var columns frameColumns
 		for sc.Scan() {
 			line := strings.ReplaceAll(sc.Text(), "\x00", "")
 			pm.Lock()
-			pm.data.add(line, pm.pid, time.Now())
+			columns.ingest(pm.data, line, pm.pid, time.Now())
 			pm.Unlock()
 		}
 		finished <- cmd.Wait()

@@ -74,6 +74,7 @@ func mobileStart() error {
 	}
 	srv := &http.Server{Handler: http.HandlerFunc(mobileHandle), ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 120 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 20 * time.Second}
 	go srv.Serve(l)
+	go discovery()
 	return nil
 }
 func mobileHandle(w http.ResponseWriter, r *http.Request) {
@@ -88,6 +89,11 @@ func mobileHandle(w http.ResponseWriter, r *http.Request) {
 	defer mu.Unlock()
 	k := r.Header.Get("X-Key")
 	if r.URL.Path == "/join" && ticket != "" && time.Now().Before(expiry) && k == ticket {
+		ticket = ""
+		if !ask(r, "Android") {
+			w.WriteHeader(403)
+			return
+		}
 		id := token()
 		d := digest([]byte(id))
 		if os.WriteFile(db, []byte(d), 0600) != nil {
@@ -95,21 +101,8 @@ func mobileHandle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		appControl = false
-		keep := []Entry{}
-		for _, entry := range feed {
-			if entry.Target == "web" {
-				keep = append(keep, entry)
-			} else {
-				delete(files, entry.ID)
-			}
-		}
-		feed = keep
-		for id, p := range uploads {
-			if p.entry.Target == "app" && !p.busy {
-				discard(id, p)
-			}
-		}
 		pairingEpoch++
+		forget("app")
 		paired = d
 		clearRTC()
 		signal()
@@ -154,6 +147,7 @@ func mobileCodes(w http.ResponseWriter) {
 		http.Error(w, "Android service unavailable", 503)
 		return
 	}
+	resetRequest()
 	ticket = token()
 	expiry = time.Now().Add(3 * time.Minute)
 	codes := map[string]string{}

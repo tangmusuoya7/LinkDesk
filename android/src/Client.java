@@ -82,7 +82,7 @@ final class Client {
         });
     c.setInstanceFollowRedirects(false);
     c.setConnectTimeout(3200);
-    c.setReadTimeout(4500);
+    c.setReadTimeout(endpoint.equals("join") ? 62000 : 4500);
     c.setRequestMethod("POST");
     c.setRequestProperty("X-Key", token);
     c.setUseCaches(false);

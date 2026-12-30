@@ -30,9 +30,9 @@ func token() string {
 }
 
 var admin = token()
-var guest = token()
+
 var mu sync.Mutex
-var enabled, appControl bool
+var appControl bool
 
 func escapeName(s string) string { return url.PathEscape(s) }
 
@@ -80,6 +80,10 @@ func handle(w http.ResponseWriter, r *http.Request) {
 		deny()
 		return
 	}
+	if r.URL.Path == "/box" {
+		box(w, r)
+		return
+	}
 	k := r.Header.Get("X-Key")
 	if r.URL.Path == "/download" && k == "" {
 		r.Body = http.MaxBytesReader(w, r.Body, 1024)
@@ -92,7 +96,7 @@ func handle(w http.ResponseWriter, r *http.Request) {
 	pc := local && k == admin
 	mu.Lock()
 	defer mu.Unlock()
-	if !pc && k != guest {
+	if !pc {
 		deny()
 		return
 	}
@@ -102,6 +106,14 @@ func handle(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
 	case "/frames":
 		frames(w, r, false)
+	case "/collector":
+		if !pc || a != "grant" {
+			deny()
+			return
+		}
+		mu.Unlock()
+		defer mu.Lock()
+		json.NewEncoder(w).Encode(requestCollector())
 	case "/sensors":
 		if !pc || db == "" {
 			deny()
@@ -120,6 +132,7 @@ func handle(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			extra.Store(false)
+			stopHelper()
 		}
 		json.NewEncoder(w).Encode(extra.Load())
 	case "/monitor", "/begin", "/stop", "/push", "/view":
@@ -136,14 +149,17 @@ func handle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		mobileCodes(w)
+	case "/devices":
+		manage(w, r)
 	case "/pair":
 		if !pc {
 			deny()
 			return
 		}
+		invite := newInvite()
 		pairs := map[string]string{}
 		for _, addr := range addresses {
-			link := addr + "#" + guest
+			link := addr + "#" + invite
 			b, e := qr.Encode(link, qr.Medium, 256)
 			if e == nil {
 				pairs[link] = base64.StdEncoding.EncodeToString(b)
@@ -160,12 +176,13 @@ func handle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		pairingEpoch++
-		guest = token()
+		resetRequest()
+		devices = map[string]*Device{}
 		clearRTC()
 		screen = nil
 		signal()
 		stream = ""
-		enabled = false
+
 		appControl = false
 		for id, p := range uploads {
 			if !p.busy {
@@ -182,7 +199,7 @@ func handle(w http.ResponseWriter, r *http.Request) {
 		if q.Get("to") == "app" {
 			appControl = a == "on"
 		} else {
-			enabled = a == "on"
+			deny()
 		}
 	case "/trace-permission":
 		if !pc {
@@ -218,11 +235,7 @@ func handle(w http.ResponseWriter, r *http.Request) {
 		b, _ := os.ReadFile(filepath.Join(filepath.Dir(db), "appearance"))
 		json.NewEncoder(w).Encode(string(b))
 	case "/state", "/control", "/download", "/text", "/file", "/start", "/chunk", "/abort", "/offset":
-		role := "web"
-		if pc {
-			role = "pc"
-		}
-		transfer(w, r, role)
+		transfer(w, r, "pc")
 	default:
 		http.NotFound(w, r)
 	}

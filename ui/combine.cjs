@@ -21,6 +21,7 @@ fs.writeFileSync(
   "../desktop/index.html",
   fs
     .readFileSync("template.html", "utf8")
+    .replace("<!--DEVICES-->", () => fs.readFileSync("devices.js", "utf8"))
     .replace("<!--RTC-->", () => fs.readFileSync("rtc-host.js", "utf8"))
     .replace(
       "<body>",

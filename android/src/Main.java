@@ -401,6 +401,7 @@ public class Main extends Activity {
         });
   }
 
+  long nextDiscovery;
   void poll(int i) {
     if (!active || epoch != i) return;
     final Client c = client;
@@ -463,6 +464,19 @@ public class Main extends Activity {
                   ui.postDelayed(() -> poll(i), 1100);
                 });
           } catch (Exception e) {
+            if (!(e instanceof Client.Denied) && SystemClock.elapsedRealtime()>=nextDiscovery) {
+              nextDiscovery=SystemClock.elapsedRealtime()+20000;
+              final String found=Discovery.find(c);
+              if(found!=null){
+                ui.post(()->{
+                  if(epoch!=i || !active)return;
+                  address=found;
+                  prefs.edit().putString("ip",address).apply();
+                  connect();
+                });
+                return;
+              }
+            }
             ui.post(
                 () -> {
                   if (i != epoch) return;
@@ -675,7 +689,7 @@ public class Main extends Activity {
     scanning = false;
     setContentView(home);
     frame = null;
-    show("正在配对 " + temp.host);
+    show("请在电脑上确认配对 · " + temp.host);
     int i = ++epoch;
     pool.execute(
         () -> {

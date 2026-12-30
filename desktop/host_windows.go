@@ -30,7 +30,7 @@ func val(s string) uintptr { v, _ := strconv.Atoi(s); return uintptr(int32(max(-
 func control(a, x, y string) {
 	if a == "lock" {
 		u.NewProc("LockWorkStation").Call()
-		enabled = false
+		appControl = false
 		return
 	}
 	if v := map[string]uintptr{"prev": 177, "next": 176, "play": 179, "plus": 175, "minus": 174, "mute": 173}[a]; v > 0 {

@@ -33,6 +33,9 @@ func TestFrames(t *testing.T) {
 	}
 }
 func TestFolder(t *testing.T) {
+	oldPaired := paired
+	paired = "test"
+	defer func() { paired = oldPaired }()
 	old, oldDB := dir, db
 	defer func() { dir = old; db = oldDB }()
 	db = filepath.Join(t.TempDir(), "android.hash")
@@ -49,7 +52,7 @@ func TestFolder(t *testing.T) {
 	for _, tc := range []struct {
 		url, key string
 		code     int
-	}{{"/folder?a=reset", guest, 403}, {"/folder", guest, 403}, {"/folder", admin, 200}, {"/file?a=test.txt", guest, 200}} {
+	}{{"/folder?a=reset", guest, 403}, {"/folder", guest, 403}, {"/folder", admin, 200}, {"/file?to=app&a=test.txt", admin, 200}} {
 		w := httptest.NewRecorder()
 		r := httptest.NewRequest("POST", tc.url, strings.NewReader("test"))
 		r.RemoteAddr = "127.0.0.1:82"

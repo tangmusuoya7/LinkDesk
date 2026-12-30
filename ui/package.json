@@ -1,6 +1,6 @@
 {
   "name": "linkdesk-ui",
-  "version": "0.8.1",
+  "version": "0.9.1",
   "description": "",
   "scripts": {
     "build": "bash build.sh"
@@ -18,7 +18,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-dropzone": "^20.2.3",
-    "sonner": "^2.0.8"
+    "sonner": "^2.0.8",
+    "tweetnacl": "1.0.3"
   },
   "private": true
 }

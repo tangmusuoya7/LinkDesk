@@ -101,3 +101,41 @@ func (s series) report(d map[string]string, now time.Time) {
 	}
 	d["low1"] = strconv.Itoa(int(math.Round(1000 * float64(count) / sum)))
 }
+
+// Prefer PresentMon's column names. Versions that omit headers retain
+// the legacy layout. Read the foreground PID only, not application names.
+type frameColumns struct {
+	pid, swap, clock, interval int
+	known                      bool
+}
+
+func (c *frameColumns) ingest(s series, line, pid string, now time.Time) {
+	row := strings.Split(strings.TrimSpace(line), ",")
+	if len(row) < 4 {
+		return
+	}
+	if !c.known {
+		if pi := indexOf(row, "processid", "pid"); pi >= 0 {
+			*c = frameColumns{pi, indexOf(row, "swapchainaddress", "swapchain"), indexOf(row, "timeinseconds", "timeinsec"), indexOf(row, "msbetweenpresents", "msbetweenpresents(ms)"), true}
+			return
+		}
+	}
+	if !c.known || c.swap < 0 || c.interval < 0 || c.clock < 0 {
+		s.add(line, pid, now)
+		return
+	}
+	// Some programs have a comma in their display name.
+	if field(row, c.pid) != pid {
+		if !strings.Contains(line, ","+pid+",") {
+			return
+		}
+		s.add(line, pid, now)
+		return
+	}
+	t, e := strconv.ParseFloat(field(row, c.clock), 64)
+	ms, err := strconv.ParseFloat(field(row, c.interval), 64)
+	chain := field(row, c.swap)
+	if e == nil && err == nil && chain != "" {
+		s.push(chain, t, ms, now)
+	}
+}

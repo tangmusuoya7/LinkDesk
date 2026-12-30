@@ -5,6 +5,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let queue = Promise.resolve();
 window.sendFiles = (files) => {
   const { request, to, refresh } = window.transport();
+  if (!to && !el("target").hidden) return window.tip("请先选择接收设备");
   queue = queue.then(async () => {
     for (const f of files) {
       let id,

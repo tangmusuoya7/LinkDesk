@@ -127,6 +127,7 @@ export default function Tools() {
         working(v);
         pause(false);
       }
+      if (k === "paste") write(v);
       if (k === "sent") write("");
     };
     call("ready");
@@ -166,7 +167,16 @@ export default function Tools() {
       ) : (
         <div className="transferView">
           <section className="composer">
-            <h3>发送到电脑</h3>
+            <h3>
+              发送到电脑{" "}
+              <button
+                className="pasteText"
+                disabled={busy}
+                onClick={() => call("pasteText")}
+              >
+                粘贴
+              </button>
+            </h3>
             <div>
               <textarea
                 value={msg}

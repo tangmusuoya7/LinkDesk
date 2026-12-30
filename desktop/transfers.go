@@ -56,10 +56,10 @@ func channel(role string, r *http.Request) string {
 	if r.URL.Query().Get("to") == "app" {
 		return "app"
 	}
-	return "web"
+	return r.URL.Query().Get("to")
 }
 func authorized(role, k string) bool {
-	return role == "pc" && k == admin || role == "web" && k == guest || role == "app" && paired != "" && digest([]byte(k)) == paired
+	return role == "pc" && k == admin || devices[role] != nil && k == role || role == "app" && paired != "" && digest([]byte(k)) == paired
 }
 func transfer(w http.ResponseWriter, r *http.Request, role string) {
 	q := r.URL.Query()
@@ -79,22 +79,24 @@ func transfer(w http.ResponseWriter, r *http.Request, role string) {
 		}
 		var info any
 		if role == "pc" {
-			info = map[string]any{"linked": paired != "", "online": paired != "" && time.Since(lastMobile) < 7*time.Second, "battery": battery, "model": phone, "mode": activity, "service": mobileError == "", "instance": os.Getpid(), "appControl": appControl}
+			info = map[string]any{"devices": deviceList(), "waiting": waiting, "linked": paired != "", "online": paired != "" && time.Since(lastMobile) < 7*time.Second, "battery": battery, "model": phone, "mode": activity, "service": mobileError == "", "instance": os.Getpid(), "appControl": appControl}
 		}
-		can := enabled
+		can := devices[role] != nil && devices[role].Control
 		if role == "app" {
 			can = appControl
 		}
 		reply([]any{list, can, stats(), role == "pc", stream != "", info})
 		return
 	case "/control":
-		if role == "app" && !appControl || role != "app" && !enabled {
+		if role == "app" && !appControl || role != "app" && (devices[role] == nil || !devices[role].Control) {
 			fail(403)
 			return
 		}
 		control(a, q.Get("x"), q.Get("y"))
 		if a == "lock" {
-			enabled = false
+			for _, d := range devices {
+				d.Control = false
+			}
 			appControl = false
 		}
 		return
@@ -149,7 +151,7 @@ func transfer(w http.ResponseWriter, r *http.Request, role string) {
 		mu.Unlock()
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<20))
 		mu.Lock()
-		if generation != pairingEpoch || !authorized(role, k) {
+		if generation != pairingEpoch || !authorized(role, k) || p.entry.Target == "app" && paired == "" || p.entry.Target != "app" && devices[p.entry.Target] == nil {
 			discard(a, p)
 			fail(403)
 			return
@@ -184,6 +186,10 @@ func transfer(w http.ResponseWriter, r *http.Request, role string) {
 		reply(p.offset)
 		return
 	}
+	if target != "app" && devices[target] == nil {
+		fail(409)
+		return
+	}
 	if target == "app" && paired == "" {
 		fail(409)
 		return
@@ -196,7 +202,7 @@ func transfer(w http.ResponseWriter, r *http.Request, role string) {
 		mu.Unlock()
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
 		mu.Lock()
-		if err != nil || len(b) == 0 || generation != pairingEpoch || !authorized(role, k) || target == "app" && paired == "" {
+		if err != nil || len(b) == 0 || generation != pairingEpoch || !authorized(role, k) || target == "app" && paired == "" || target != "app" && devices[target] == nil {
 			fail(400)
 			return
 		}
@@ -244,7 +250,7 @@ func transfer(w http.ResponseWriter, r *http.Request, role string) {
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<20))
 		mu.Lock()
 		dest := filepath.Join(folder, a)
-		if err != nil || generation != pairingEpoch || !authorized(role, k) || int64(len(b)) != size || os.WriteFile(path, b, 0600) != nil || os.Rename(path, dest) != nil {
+		if err != nil || generation != pairingEpoch || !authorized(role, k) || target != "app" && devices[target] == nil || int64(len(b)) != size || os.WriteFile(path, b, 0600) != nil || os.Rename(path, dest) != nil {
 			discard(e.ID, p)
 			fail(400)
 			return

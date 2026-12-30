@@ -57,5 +57,5 @@ func run(s *http.Server, l net.Listener, url string) {
 				}
 			}
 		}()
-	}, func() { s.Close(); stopPM() })
+	}, func() { s.Close(); stopHelper(); stopPM() })
 }

@@ -964,3 +964,4 @@ button.square,
     min-width: 8.8vw;
   }
 }
+#ldpanel .composer .pasteText{float:right;padding:0 8px;font-size:12px;height:24px;min-height:24px;line-height:1;background:transparent;color:inherit}

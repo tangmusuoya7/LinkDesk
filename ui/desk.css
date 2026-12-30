@@ -680,3 +680,17 @@ dialog::backdrop {
 #board {
   height: 100dvh;
 }
+#devices .pref{padding:16px 0;gap:8px;flex-wrap:wrap}
+#devices .pref:first-child{padding-top:0}
+#devices .pref:last-child{padding-bottom:0}
+#devices .pref>div{flex:1;min-width:160px;overflow-wrap:anywhere;font-weight:600}
+#devices .pref p{font-weight:400;font-size:13px}
+#devices .pref button{padding:0 12px;min-height:36px}
+#devices .pref button:last-child,#paste{background:none;border:0;color:var(--muted)}
+#openTransfer{margin-top:16px;width:100%}
+nav button.unread::after{content:'';width:7px;height:7px;background:#23af82;border-radius:50%}
+#paste{font-size:12px;min-height:32px;padding:0 4px}
+#target{font:inherit;min-width:0}
+@media(max-width:680px){#devices .pref>div{flex-basis:100%} #devices .pref button{padding:0 8px;font-size:13px}}
+.sensorButtons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#probeState:not(:empty){margin:8px 0;color:var(--ink);font-variant-numeric:tabular-nums}

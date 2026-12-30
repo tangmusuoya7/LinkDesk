@@ -222,6 +222,7 @@ const values = [
   ["dec", "视频解码", "%"],
   ["smMHz", "SM 频率", "MHz"],
 ];
+function coreKeys(s){return Object.keys(s).filter(k=>/^core[0-9]+$/.test(k)).sort((a,b)=>Number(a.slice(4))-Number(b.slice(4)))}
 function Detail({ s }) {
   const [tab, pick] = useState("now");
   return (
@@ -246,7 +247,7 @@ function Detail({ s }) {
         </div>
       </div>
       <div className="stats-grid">
-        {values.map(([k, title, unit, dec = 0]) => {
+        {[...values,...coreKeys(s).map(k=>[k,"CPU 核心 "+(Number(k.slice(4))+1),"°C",1])].map(([k, title, unit, dec = 0]) => {
           let rec = s.summary[k],
             val =
               tab === "now"
@@ -453,7 +454,7 @@ function Panel() {
         ]);
         const now = { ...v, cpu, ram },
           summary = { ...old?.summary };
-        for (let [k] of values)
+        for (let [k] of [...values,...coreKeys(now).map(k=>[k])])
           if (!missing(now[k])) {
             const x = +now[k],
               prev = summary[k] || { n: 0, sum: 0, max: -Infinity };

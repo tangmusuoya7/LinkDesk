@@ -1,3 +1,4 @@
+import "./secure";
 import "./send";
 import React from "react";
 import { createRoot } from "react-dom/client";

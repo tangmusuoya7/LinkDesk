@@ -136,6 +136,17 @@ public class Tools extends Activity {
     }
 
     @JavascriptInterface
+    public void pasteText() {
+      h.post(() -> {
+        ClipboardManager cb = (ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        ClipData clip = cb.getPrimaryClip();
+        CharSequence text = clip == null || clip.getItemCount()==0 ? null : clip.getItemAt(0).getText();
+        if (text==null || text.length()>16000) say("剪贴板为空或文字过长");
+        else emit("paste",text.toString());
+      });
+    }
+
+    @JavascriptInterface
     public void sendText(String s) {
       if (s == null || s.trim().isEmpty()) return;
       h.post(
